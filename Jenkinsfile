@@ -29,9 +29,19 @@ pipeline {
             }
         }
 
-        stage('Test Pipeline') {
+        stage('Run Laravel') {
             steps {
-                sh 'echo "Laravel pipeline success"'
+                sh '''
+                    docker rm -f laravel-app || true
+
+                    docker run -d \
+                        --name laravel-app \
+                        -p 8000:8000 \
+                        -v $WORKSPACE:/var/www/html \
+                        -w /var/www/html \
+                        php:8.2-cli \
+                        php artisan serve --host=0.0.0.0 --port=8000
+                '''
             }
         }
     }
